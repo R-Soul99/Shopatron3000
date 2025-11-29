@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Shopatron3000 - Smart Shopping List</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .input-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .input-section textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .input-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .organize-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .organize-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .organize-btn:active {
+            transform: translateY(0);
+        }
+
+        .stats {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+            display: none;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            text-align: center;
+        }
+
+        .stat-item {
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #495057;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+            margin-top: 2px;
+        }
+
+        .output-section {
+            padding: 20px;
+            display: none;
+            max-height: 60vh;
+            overflow-y: auto;
+        }
+
+        .category {
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            font-size: 16px;
+            font-weight: bold;
+            color: #495057;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.3s;
+        }
+
+        .item:hover {
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .item.completed {
+            opacity: 0.5;
+            background: #f8f9fa;
+        }
+
+        .item.completed .item-text {
+            text-decoration: line-through;
+            color: #6c757d;
+        }
+
+        .item-checkbox {
+            width: 24px;
+            height: 24px;
+            margin-right: 12px;
+            cursor: pointer;
+        }
+
+        .item-text {
+            flex: 1;
+            font-size: 16px;
+            color: #212529;
+        }
+
+        .not-found-btn {
+            padding: 6px 12px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .not-found-btn:hover {
+            background: #c82333;
+        }
+
+        .not-found-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #fff3cd;
+            border-radius: 10px;
+            border: 2px solid #ffc107;
+        }
+
+        .not-found-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .not-found-header::before {
+            content: "🛒";
+            font-size: 24px;
+        }
+
+        .completed-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #d4edda;
+            border-radius: 10px;
+            border: 2px solid #28a745;
+        }
+
+        .completed-header {
+            font-size: 18px;
+            font-weight: bold;
+            color: #155724;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .completed-header::before {
+            content: "✓";
+            font-size: 24px;
+        }
+
+        .clear-btn {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #6c757d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .clear-btn:hover {
+            background: #5a6268;
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛒 Shopatron3000</h1>
+            <div class="subtitle">Smart Shopping List for Aldi Bristol Longwell Green</div>
+        </div>
+
+        <div class="input-section">
+            <textarea id="listInput" placeholder="Paste your shopping list here... (one item per line)"></textarea>
+            <button class="organize-btn" onclick="organizeList()">Organize My List</button>
+        </div>
+
+        <div class="stats" id="stats">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-value" id="totalCount">0</div>
+                    <div class="stat-label">Total Items</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="remainingCount">0</div>
+                    <div class="stat-label">Remaining</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-value" id="completedCount">0</div>
+                    <div class="stat-label">Completed</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="output-section" id="outputSection">
+            <div id="categorizedList"></div>
+            <button class="clear-btn" onclick="clearList()">Clear & Start New List</button>
+        </div>
+    </div>
+
+    <script>
+        // Store layout with enhanced keywords
+        const categories = [
+            {
+                name: "Fresh Fruit (Loose)",
+                keywords: ["apple", "banana", "orange", "pear", "grape", "melon", "strawberry", "strawberrie", "berries", "berry", "mango", "pineapple", "kiwi", "plum", "peach", "nectarine", "apricot", "lemon", "lime", "grapefruit", "tangerine", "clementine", "satsuma", "pomegranate", "watermelon", "cantaloupe", "honeydew", "papaya", "fig", "date", "prune", "raisin", "coconut", "avocado", "tomato", "tomatoe", "cherry", "cherries", "passionfruit", "dragonfruit", "lychee", "rhubarb", "cranberry", "cranberrie", "fruits", "fruit"],
+                secondaryKeywords: ["fresh", "loose", "raw"]
+            },
+            {
+                name: "Chilled Veg/Salad/Berries",
+                keywords: ["salad", "lettuce", "rocket", "spinach", "watercress", "cabbage", "coleslaw", "slaw", "cucumber", "pepper", "celery", "radish", "spring onion", "bagged salad", "mixed salad", "caesar", "iceberg", "romaine", "pak choi", "bok choy", "bean sprout", "alfalfa", "salads", "raspberry", "raspberrie", "blackberry", "blackberrie", "blueberry", "blueberrie", "strawberry pack", "berry pack", "mixed berries"],
+                secondaryKeywords: ["bagged", "prepared", "ready", "washed", "chilled"]
+            },
+            {
+                name: "Fresh Veg (Loose)",
+                keywords: ["potato", "potatoe", "carrot", "onion", "garlic", "leek", "parsnip", "turnip", "swede", "beetroot", "beet", "cauliflower", "broccoli", "brussels", "sprout", "asparagus", "corn", "sweetcorn", "mushroom", "courgette", "zucchini", "aubergine", "eggplant", "squash", "pumpkin", "butternut", "sweet potato", "yam", "ginger", "chilli", "chili", "herbs", "basil", "parsley", "coriander", "thyme", "rosemary", "sage", "mint", "dill", "oregano", "marrow", "fennel", "artichoke", "okra", "plantain", "cassava", "vegetables", "veg", "veggies", "greens"],
+                secondaryKeywords: ["fresh", "loose", "raw", "whole"]
+            },
+            {
+                name: "Chilled Meats & Fish",
+                keywords: ["chicken", "beef", "pork", "lamb", "mince", "minced", "sausage", "bacon", "ham", "turkey", "duck", "steak", "joint", "chop", "cutlet", "fillet", "breast", "thigh", "wing", "drumstick", "burger", "meatball", "gammon", "veal", "venison", "liver", "kidney", "salmon", "cod", "tuna", "haddock", "plaice", "mackerel", "trout", "sea bass", "bream", "prawns", "shrimp", "crab", "lobster", "mussels", "scallops", "fish", "seafood", "fishcake", "kipper", "sardine", "anchovy", "meat", "poultry", "game", "offal", "fresh meat", "fresh fish"],
+                secondaryKeywords: ["fresh", "raw", "chilled", "butcher"]
+            },
+            {
+                name: "Chilled Ready Meals/Cooked Meats",
+                keywords: ["ready meal", "ready-meal", "pizza", "lasagne", "lasagna", "curry", "pasta bake", "cottage pie", "shepherd's pie", "shepherds pie", "moussaka", "quiche", "pie", "pasty", "sausage roll", "scotch egg", "sandwich", "wrap", "salami", "pepperoni", "chorizo", "ham slices", "chicken slices", "turkey slices", "beef slices", "pate", "cooked chicken", "cooked meat", "deli", "sliced meat", "lunch meat", "sandwich meat", "ready to eat", "prepared meal", "microwave meal"],
+                secondaryKeywords: ["ready", "prepared", "cooked", "sliced", "deli"]
+            },
+            {
+                name: "Fruit Juice",
+                keywords: ["juice", "orange juice", "apple juice", "cranberry juice", "pineapple juice", "grape juice", "grapefruit juice", "tomato juice", "smoothie", "fruit juice", "pressed", "concentrate", "squash", "cordial", "fresh juice"],
+                secondaryKeywords: ["drink", "beverage", "chilled"]
+            },
+            {
+                name: "Milk",
+                keywords: ["milk", "whole milk", "semi skimmed", "semi-skimmed", "skimmed milk", "full fat", "full-fat", "lactose free", "lactose-free", "soya milk", "soy milk", "almond milk", "oat milk", "coconut milk", "rice milk", "hemp milk", "dairy milk", "plant milk", "alternative milk", "cream", "single cream", "double cream", "whipping cream", "clotted cream", "sour cream", "creme fraiche", "crème fraîche"],
+                secondaryKeywords: ["dairy", "fresh", "chilled", "pint", "litre"]
+            },
+            {
+                name: "Tinned Goods/Condiments", 
+                keywords: ["tin", "tinned", "can", "canned", "beans", "chickpea", "lentil", "kidney bean", "baked beans", "black beans", "cannellini", "butter bean", "sweetcorn tin", "corn tin", "tomato tin", "chopped tomato", "plum tomato", "passata", "puree", "purée", "tomato sauce", "soup", "tinned soup", "canned soup", "coconut milk tin", "condensed milk", "evaporated milk", "tinned fruit", "peaches tin", "pears tin", "pineapple tin", "tuna tin", "salmon tin", "sardines tin", "mackerel tin", "corned beef", "spam", "ketchup", "mayo", "mayonnaise", "mustard", "vinegar", "soy sauce", "worcestershire", "tabasco", "hot sauce", "bbq sauce", "barbecue sauce", "brown sauce", "hp sauce", "salad cream", "pickle", "chutney", "relish", "jam", "marmalade", "honey", "syrup", "golden syrup", "maple syrup", "peanut butter", "nutella", "chocolate spread", "marmite", "bovril", "stock cube", "gravy", "oxo", "bouillon", "sauce", "dressing", "ranch", "caesar", "thousand island", "french dressing", "italian dressing", "balsamic", "olive oil", "vegetable oil", "sunflower oil", "coconut oil", "sesame oil"],
+                secondaryKeywords: ["preserved", "jarred", "bottled", "sauce", "spread", "condiment"]
+            },
+            {
+                name: "Yoghurts/Desserts/Cheese/Butter",
+                keywords: ["yoghurt", "yogurt", "greek yoghurt", "greek yogurt", "natural yoghurt", "natural yogurt", "fruit yoghurt", "fruit yogurt", "yoghurt drink", "actimel", "activia", "yakult", "muller", "müller", "cheese", "cheddar", "mozzarella", "parmesan", "brie", "camembert", "stilton", "blue cheese", "gouda", "edam", "emmental", "gruyere", "gruyère", "feta", "halloumi", "ricotta", "mascarpone", "cream cheese", "philadelphia", "cheese spread", "cheese string", "babybel", "laughing cow", "cottage cheese", "grated cheese", "sliced cheese", "butter", "margarine", "spread", "lurpak", "anchor", "flora", "butter spread", "dessert", "pudding", "mousse", "trifle", "tiramisu", "cheesecake", "creme brulee", "crème brûlée", "panna cotta", "fool", "jelly", "custard", "rice pudding", "semolina"],
+                secondaryKeywords: ["dairy", "chilled", "fresh"]
+            },
+            {
+                name: "Pasta/Noodles/Rice",
+                keywords: ["pasta", "spaghetti", "penne", "fusilli", "rigatoni", "macaroni", "linguine", "tagliatelle", "fettuccine", "lasagne sheets", "lasagna sheets", "cannelloni", "ravioli", "tortellini", "gnocchi", "orzo", "noodle", "egg noodle", "rice noodle", "udon", "soba", "ramen", "instant noodle", "pot noodle", "super noodle", "rice", "basmati", "jasmine", "long grain", "short grain", "arborio", "risotto rice", "wild rice", "brown rice", "white rice", "pilau", "pilaf", "couscous", "quinoa", "bulgur", "pearl barley", "lentils dry", "dried beans", "dried pulses"],
+                secondaryKeywords: ["dried", "dry", "grain", "carbs"]
+            },
+            {
+                name: "Crisps & Eggs",
+                keywords: ["crisp", "chip", "pringle", "dorito", "kettle chip", "walker", "mccoy", "mccoys", "tortilla", "nacho", "snack", "popcorn", "nut", "peanut", "cashew", "almond", "pistachio", "mixed nuts", "egg", "eggs", "free range", "free-range", "barn", "organic egg", "duck egg", "quail egg"],
+                secondaryKeywords: ["snack", "savoury"]
+            },
+            {
+                name: "Pet Food & Treats",
+                keywords: ["dog food", "cat food", "pet food", "puppy", "kitten", "whiskas", "felix", "purina", "pedigree", "cesar", "sheba", "iams", "royal canin", "pet treat", "dog treat", "cat treat", "bone", "chew", "dreamie", "biscrock", "pet", "animal food", "bird seed", "fish food", "rabbit food", "hamster food", "guinea pig"],
+                secondaryKeywords: ["pet", "animal"]
+            },
+            {
+                name: "Soft Drinks",
+                keywords: ["coke", "coca cola", "coca-cola", "pepsi", "sprite", "fanta", "7up", "lemonade", "orangeade", "cherryade", "limeade", "tonic", "ginger ale", "ginger beer", "dandelion", "burdock", "irn bru", "irn-bru", "lucozade", "ribena", "vimto", "squash drink", "energy drink", "red bull", "monster", "rockstar", "fizzy", "soda", "pop", "soft drink", "sparkling water", "flavoured water", "vitamin water", "iced tea", "kombucha"],
+                secondaryKeywords: ["drink", "beverage", "fizzy", "carbonated"]
+            },
+            {
+                name: "Wine/Beer/Alcohol",
+                keywords: ["wine", "red wine", "white wine", "rosé", "rose wine", "prosecco", "champagne", "cava", "sparkling wine", "beer", "lager", "ale", "bitter", "stout", "guinness", "cider", "vodka", "gin", "whisky", "whiskey", "rum", "brandy", "cognac", "tequila", "liqueur", "baileys", "amaretto", "cointreau", "schnapps", "martini", "vermouth", "sherry", "port", "alcohol", "spirits", "booze"],
+                secondaryKeywords: ["alcoholic", "drink", "beverage"]
+            },
+            {
+                name: "Toiletries & Baby",
+                keywords: ["shampoo", "conditioner", "body wash", "shower gel", "soap", "hand wash", "toothpaste", "toothbrush", "mouthwash", "floss", "deodorant", "antiperspirant", "razor", "shaving cream", "shaving gel", "aftershave", "perfume", "cologne", "body spray", "moisturiser", "moisturizer", "face wash", "face cream", "hand cream", "body lotion", "sun cream", "sunscreen", "cotton pad", "cotton bud", "q-tip", "tissue", "kleenex", "toilet roll", "toilet paper", "loo roll", "kitchen roll", "kitchen towel", "paper towel", "nappy", "diaper", "pampers", "huggies", "pull ups", "pull-ups", "baby wipe", "wet wipe", "baby food", "formula", "baby milk", "aptamil", "cow and gate", "cow & gate", "sma", "baby", "toiletries", "bathroom", "sanitary", "tampon", "pad", "panty liner", "always", "bodyform"],
+                secondaryKeywords: ["hygiene", "personal care", "bathroom", "baby"]
+            },
+            {
+                name: "Cleaning/Kitchen Roll/Toilet Roll",
+                keywords: ["bleach", "disinfectant", "dettol", "antibacterial", "surface cleaner", "floor cleaner", "bathroom cleaner", "kitchen cleaner", "oven cleaner", "window cleaner", "glass cleaner", "polish", "furniture polish", "washing powder", "washing liquid", "detergent", "persil", "ariel", "bold", "daz", "surf", "fairy liquid", "washing up liquid", "dish soap", "dishwasher tablet", "dishwasher salt", "rinse aid", "fabric softener", "comfort", "lenor", "stain remover", "vanish", "laundry", "cleaning", "mop", "bucket", "sponge", "cloth", "duster", "brush", "broom", "dustpan", "vacuum bag", "bin bag", "bin liner", "refuse sack", "food bag", "freezer bag", "sandwich bag", "cling film", "clingfilm", "foil", "tin foil", "aluminium foil", "aluminum foil", "baking paper", "greaseproof", "parchment"],
+                secondaryKeywords: ["household", "cleaning", "domestic"]
+            },
+            {
+                name: "Frozen Food",
+                keywords: ["frozen", "ice cream", "ice-cream", "gelato", "sorbet", "lolly", "ice lolly", "magnum", "cornetto", "ben and jerry", "ben & jerry's", "haagen dazs", "häagen-dazs", "frozen pizza", "frozen chips", "frozen fries", "oven chips", "frozen peas", "frozen veg", "frozen vegetables", "frozen fruit", "frozen berries", "frozen meat", "frozen fish", "fish finger", "fish cake", "frozen prawn", "frozen chicken", "chicken nugget", "chicken kiev", "frozen burger", "frozen sausage", "frozen ready meal", "frozen dessert", "frozen pastry", "frozen pie", "garlic bread frozen", "frozen yorkshire", "aunt bessie", "mccain", "birds eye", "birdseye", "findus", "iceland"],
+                secondaryKeywords: ["freezer", "iced"]
+            },
+            {
+                name: "Tea/Coffee/Breakfast",
+                keywords: ["tea", "tea bag", "teabag", "pg tips", "tetley", "yorkshire tea", "twinings", "earl grey", "english breakfast", "green tea", "herbal tea", "chamomile", "peppermint tea", "coffee", "instant coffee", "nescafe", "nescafé", "kenco", "ground coffee", "coffee beans", "espresso", "cappuccino", "latte", "americano", "filter coffee", "coffee pod", "nespresso", "tassimo", "dolce gusto", "hot chocolate", "cocoa", "ovaltine", "horlicks", "cereal", "cornflake", "weetabix", "weetbix", "shreddie", "cheerio", "rice krispie", "coco pop", "frostie", "special k", "all bran", "bran flake", "muesli", "granola", "porridge", "oat", "ready brek", "breakfast", "marmalade breakfast", "breakfast bar", "nutrigrain", "belvita", "breakfast biscuit"],
+                secondaryKeywords: ["morning", "breakfast", "hot drink"]
+            },
+            {
+                name: "Bread/Baking/Biscuits/Pastries",
+                keywords: ["bread", "loaf", "sliced bread", "wholemeal", "wholegrain", "white bread", "brown bread", "granary", "seeded bread", "sourdough", "baguette", "ciabatta", "focaccia", "naan", "pitta", "pita", "wrap", "tortilla wrap", "bagel", "crumpet", "muffin", "english muffin", "teacake", "hot cross bun", "brioche", "croissant", "pain au chocolat", "pain au raisin", "danish", "pastry", "puff pastry", "shortcrust", "filo", "phyllo", "flour", "plain flour", "self raising", "self-raising", "strong flour", "bread flour", "wholemeal flour", "sugar", "caster sugar", "granulated", "icing sugar", "brown sugar", "demerara", "muscovado", "sweetener", "stevia", "baking powder", "bicarbonate", "bicarb", "yeast", "vanilla", "vanilla extract", "biscuit", "cookie", "digestive", "hobnob", "rich tea", "shortbread", "jammy dodger", "jaffa cake", "oreo", "bourbon", "custard cream", "ginger nut", "chocolate biscuit", "wafer", "cracker", "ryvita", "rice cake", "oatcake", "cream cracker", "water biscuit", "cake", "victoria sponge", "chocolate cake", "carrot cake", "lemon cake", "fruit cake", "christmas cake", "birthday cake", "cupcake", "brownie", "flapjack", "doughnut", "donut", "eclair", "chocolate eclair", "scone"],
+                secondaryKeywords: ["bakery", "baked", "sweet"]
+            }
+        ];
+
+        let allItems = [];
+        let notFoundItems = [];
+        let completedItems = [];
+
+        function normalizeText(text) {
+            return text.toLowerCase().trim();
+        }
+
+        function fixCommonTypos(text) {
+            const typoMap = {
+                'tomatoe': 'tomato',
+                'potatoe': 'potato',
+                'strawberrie': 'strawberry',
+                'raspberrie': 'raspberry',
+                'blueberrie': 'blueberry',
+                'blackberrie': 'blackberry',
+                'cranberrie': 'cranberry',
+                'chilli': 'chili',
+                'yoghurt': 'yogurt',
+                'doughnut': 'donut',
+                'liquorice': 'licorice'
+            };
+
+            let normalized = normalizeText(text);
+            for (let [typo, correct] of Object.entries(typoMap)) {
+                if (normalized.includes(typo)) {
+                    normalized = normalized.replace(new RegExp(typo, 'g'), correct);
+                }
+            }
+            return normalized;
+        }
+
+        function categorizeItem(item) {
+            const normalizedItem = fixCommonTypos(item);
+            
+            // First pass: Check primary keywords
+            for (let category of categories) {
+                for (let keyword of category.keywords) {
+                    if (normalizedItem.includes(normalizeText(keyword))) {
+                        return category.name;
+                    }
+                }
+            }
+            
+            // Second pass: Check secondary keywords
+            for (let category of categories) {
+                if (category.secondaryKeywords) {
+                    for (let keyword of category.secondaryKeywords) {
+                        if (normalizedItem.includes(normalizeText(keyword))) {
+                            return category.name;
+                        }
+                    }
+                }
+            }
+            
+            // Default to Fresh Veg if no match
+            return "Fresh Veg (Loose)";
+        }
+
+        function organizeList() {
+            const input = document.getElementById('listInput').value;
+            if (!input.trim()) return;
+
+            const items = input.split('\n').filter(item => item.trim());
+            
+            // Reset arrays
+            allItems = [];
+            notFoundItems = [];
+            completedItems = [];
+            
+            // Categorize items
+            const categorized = {};
+            for (let category of categories) {
+                categorized[category.name] = [];
+            }
+
+            items.forEach(item => {
+                const category = categorizeItem(item);
+                categorized[category].push({
+                    text: item.trim(),
+                    completed: false,
+                    id: Math.random().toString(36).substr(2, 9)
+                });
+            });
+
+            // Build the display
+            let html = '';
+            for (let category of categories) {
+                if (categorized[category.name].length > 0) {
+                    html += `<div class="category">
+                        <div class="category-header">${category.name} (${categorized[category.name].length})</div>`;
+                    
+                    categorized[category.name].forEach(item => {
+                        allItems.push(item);
+                        html += `<div class="item" id="item-${item.id}">
+                            <input type="checkbox" class="item-checkbox" onchange="toggleItem('${item.id}')">
+                            <span class="item-text">${item.text}</span>
+                            <button class="not-found-btn" onclick="markNotFound('${item.id}')">Not Found</button>
+                        </div>`;
+                    });
+                    
+                    html += '</div>';
+                }
+            }
+
+            // Add not found section placeholder
+            html += '<div id="notFoundSection"></div>';
+            
+            // Add completed section placeholder
+            html += '<div id="completedSection"></div>';
+
+            document.getElementById('categorizedList').innerHTML = html;
+            document.getElementById('outputSection').style.display = 'block';
+            document.getElementById('stats').style.display = 'block';
+            updateStats();
+        }
+
+        function toggleItem(itemId) {
+            const itemElement = document.getElementById(`item-${itemId}`);
+            const checkbox = itemElement.querySelector('.item-checkbox');
+            const item = allItems.find(i => i.id === itemId);
+            
+            if (checkbox.checked) {
+                item.completed = true;
+                completedItems.push(item);
+                itemElement.remove();
+                updateCompletedSection();
+            } else {
+                item.completed = false;
+                completedItems = completedItems.filter(i => i.id !== itemId);
+                updateCompletedSection();
+            }
+            
+            updateStats();
+        }
+
+        function markNotFound(itemId) {
+            const item = allItems.find(i => i.id === itemId);
+            const itemElement = document.getElementById(`item-${itemId}`);
+            
+            notFoundItems.push(item);
+            allItems = allItems.filter(i => i.id !== itemId);
+            completedItems = completedItems.filter(i => i.id !== itemId);
+            itemElement.remove();
+            
+            updateNotFoundSection();
+            updateStats();
+        }
+
+        function updateNotFoundSection() {
+            if (notFoundItems.length === 0) {
+                document.getElementById('notFoundSection').innerHTML = '';
+                return;
+            }
+
+            let html = `<div class="not-found-section">
+                <div class="not-found-header">Items for Asda (${notFoundItems.length})</div>`;
+            
+            notFoundItems.forEach(item => {
+                html += `<div class="item ${item.completed ? 'completed' : ''}" id="asda-${item.id}">
+                    <input type="checkbox" class="item-checkbox" ${item.completed ? 'checked' : ''} onchange="toggleAsdaItem('${item.id}')">
+                    <span class="item-text">${item.text}</span>
+                </div>`;
+            });
+            
+            html += '</div>';
+            document.getElementById('notFoundSection').innerHTML = html;
+        }
+
+        function toggleAsdaItem(itemId) {
+            const item = notFoundItems.find(i => i.id === itemId);
+            const itemElement = document.getElementById(`asda-${itemId}`);
+            const checkbox = itemElement.querySelector('.item-checkbox');
+            
+            item.completed = checkbox.checked;
+            
+            if (checkbox.checked) {
+                itemElement.classList.add('completed');
+            } else {
+                itemElement.classList.remove('completed');
+            }
+            
+            updateStats();
+        }
+
+        function updateCompletedSection() {
+            if (completedItems.length === 0) {
+                document.getElementById('completedSection').innerHTML = '';
+                return;
+            }
+
+            let html = `<div class="completed-section">
+                <div class="completed-header">Completed Items (${completedItems.length})</div>`;
+            
+            completedItems.forEach(item => {
+                html += `<div class="item completed">
+                    <input type="checkbox" class="item-checkbox" checked disabled>
+                    <span class="item-text">${item.text}</span>
+                </div>`;
+            });
+            
+            html += '</div>';
+            document.getElementById('completedSection').innerHTML = html;
+        }
+
+        function updateStats() {
+            const total = allItems.length + notFoundItems.length;
+            const completed = completedItems.length + notFoundItems.filter(i => i.completed).length;
+            const remaining = total - completed;
+            
+            document.getElementById('totalCount').textContent = total;
+            document.getElementById('remainingCount').textContent = remaining;
+            document.getElementById('completedCount').textContent = completed;
+        }
+
+        function clearList() {
+            document.getElementById('listInput').value = '';
+            document.getElementById('outputSection').style.display = 'none';
+            document.getElementById('stats').style.display = 'none';
+            allItems = [];
+            notFoundItems = [];
+            completedItems = [];
+        }
+    </script>
+</body>
+</html>
